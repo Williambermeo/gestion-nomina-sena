@@ -75,9 +75,11 @@ function EmployeeCreate() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Rol": sessionStorage.getItem("rol"), // 🔐 ÚNICO CAMBIO
         },
         body: JSON.stringify(empleadoFinal),
       });
+
 
       if (!response.ok) {
         throw new Error("Error al crear empleado");

@@ -10,7 +10,6 @@ import EmployeeDelete from "../pages/EmployeeDelete";
 import EmployeeSearch from "../pages/EmployeeSearch";
 import SearchEmployee from "../pages/SearchEmployee";
 import EmployeeList from "../pages/EmployeeList";
-import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 import NotFound from "../pages/NotFound";
 import PayrollManagement from "../pages/PayrollManagement";
@@ -47,8 +46,6 @@ function AppRouter() {
         {/* Lista completa de empleados */}
         <Route path="/employees/list" element={<EmployeeList />} />
 
-        {/* Página de autenticación */}
-        <Route path="/login" element={<Login />} />
 
         {/* Pantalla principal después de iniciar sesión */}
         <Route path="/dashboard" element={<Dashboard />} />

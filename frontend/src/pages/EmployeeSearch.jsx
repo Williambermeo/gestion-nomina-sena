@@ -33,7 +33,12 @@ function EmployeeSearch() {
       const response = await fetch(
         `http://localhost:8080/api/empleados/buscar?tipo=${encodeURIComponent(
           searchType
-        )}&identificacion=${encodeURIComponent(searchId)}`
+        )}&identificacion=${encodeURIComponent(searchId)}`,
+        {
+          headers: {
+            "Rol": sessionStorage.getItem("rol"),
+          },
+        }
       );
 
       // Si el empleado no existe, muestro el mensaje correspondiente
@@ -156,10 +161,11 @@ function EmployeeSearch() {
 
             <button
               style={styles.buttonSecondary}
-              onClick={() => alert("Empleado inhabilitado")}
+              onClick={() => navigate(`/employees/delete/${employee.id}`)}
             >
-              Inhabilitar
+              Eliminar Empleado
             </button>
+
 
             <button style={styles.buttonCancel} onClick={handleClear}>
               Cancelar

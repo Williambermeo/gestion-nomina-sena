@@ -41,7 +41,12 @@ function SalesRegister() {
      const response = await fetch(
        `http://localhost:8080/api/empleados/buscar?tipo=${encodeURIComponent(
          tipoTexto
-       )}&identificacion=${encodeURIComponent(idEmpleado)}`
+       )}&identificacion=${encodeURIComponent(idEmpleado)}`,
+    {
+       headers: {
+         "Rol": sessionStorage.getItem("rol"),
+       }
+     }
      );
 
      if (!response.ok) {
@@ -108,16 +113,19 @@ function SalesRegister() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "Rol": sessionStorage.getItem("rol"),
           },
           body: JSON.stringify({
             empleadoId: empleado.id,
             ventas,
-          }),
+          })
         }
       );
 
+
+
       if (!response.ok) {
-        alert("Error al registrar ventas");
+        alert("No tiene permisos para Registrar ventas");
         return;
       }
 

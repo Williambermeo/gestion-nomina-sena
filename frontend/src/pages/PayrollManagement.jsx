@@ -4,7 +4,10 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 function PayrollManagement() {
-  const navigate = useNavigate(); // Hook para poder hacer navegación entre rutas
+  const navigate = useNavigate();
+
+  // 👉 Obtengo el rol del usuario logueado
+  const rol = sessionStorage.getItem("rol");
 
   return (
     <div style={styles.container}>
@@ -16,24 +19,27 @@ function PayrollManagement() {
 
       <h2>Gestión de Nómina</h2>
 
-      {/* Contenedor donde pongo los botones principales de este módulo */}
       <div style={styles.buttonsContainer}>
 
-        {/* Botón para ir a la página donde calculo la nómina */}
-        <button
-          style={styles.button}
-          onClick={() => navigate("/payroll/calculate")}
-        >
-          Calcular Nómina
-        </button>
+        {/* ✅ Calcular nómina: SOLO ADMIN y RRHH */}
+        {(rol === "ADMIN" || rol === "RRHH") && (
+          <button
+            style={styles.button}
+            onClick={() => navigate("/payroll/calculate")}
+          >
+            Calcular Nómina
+          </button>
+        )}
 
-        {/* Botón para ir a la página donde consulto la nómina */}
-        <button
-          style={styles.button}
-          onClick={() => navigate("/payroll/consult")}
-        >
-          Consultar Nómina
-        </button>
+        {/* ✅ Consultar nómina: ADMIN, RRHH y SUPERVISOR */}
+        {(rol === "ADMIN" || rol === "RRHH" || rol === "SUPERVISOR") && (
+          <button
+            style={styles.button}
+            onClick={() => navigate("/payroll/consult")}
+          >
+            Consultar Nómina
+          </button>
+        )}
 
       </div>
     </div>
@@ -46,10 +52,8 @@ const styles = {
     margin: "40px auto",
     fontFamily: "'Roboto', sans-serif",
     textAlign: "center",
-    position: "relative", // Esto lo uso para poder posicionar el botón de Home en la esquina
+    position: "relative",
   },
-
-  // Estilos del botón que me lleva al inicio
   homeButton: {
     position: "absolute",
     top: 0,
@@ -64,8 +68,6 @@ const styles = {
     fontSize: 16,
     fontWeight: "bold",
   },
-
-  // Contenedor donde organizo los botones en columna
   buttonsContainer: {
     display: "flex",
     flexDirection: "column",
@@ -75,8 +77,6 @@ const styles = {
     marginLeft: "auto",
     marginRight: "auto",
   },
-
-  // Estilos de cada botón del módulo de nómina
   button: {
     padding: "12px 20px",
     fontSize: 18,

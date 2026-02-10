@@ -12,7 +12,12 @@ function EmployeeList() {
   //Cargar empleados desde backend
   const loadEmployees = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        // 🔐 Header requerido por el backend seguro
+        headers: {
+          Rol: sessionStorage.getItem("rol")
+        }
+      });
 
       if (!response.ok) {
         throw new Error("Error al consultar empleados");

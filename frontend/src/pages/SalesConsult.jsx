@@ -51,7 +51,12 @@ function SalesConsult() {
       const resEmpleado = await fetch(
         `${API_EMPLEADOS}/buscar?tipo=${encodeURIComponent(
           tipoTexto
-        )}&identificacion=${encodeURIComponent(idEmpleado)}`
+        )}&identificacion=${encodeURIComponent(idEmpleado)}`,
+        {
+          headers: {
+            "Rol": sessionStorage.getItem("rol"),
+          }
+        }
       );
 
       if (!resEmpleado.ok) {
@@ -64,11 +69,16 @@ function SalesConsult() {
 
       // Consultar ventas por rango
       const resVentas = await fetch(
-        `${API_VENTAS}/empleado/${empleado.id}/rango?desde=${fechaDesde}&hasta=${fechaHasta}`
+        `${API_VENTAS}/empleado/${empleado.id}/rango?desde=${fechaDesde}&hasta=${fechaHasta}`,
+        {
+          headers: {
+            "Rol": sessionStorage.getItem("rol"),
+          }
+        }
       );
 
       if (!resVentas.ok) {
-        alert("Error al consultar ventas");
+        alert("Error al consultar ventas, Verifique Permisos");
         return;
       }
 

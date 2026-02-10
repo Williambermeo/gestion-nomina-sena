@@ -2,12 +2,29 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 function EmployeeManagement() {
-  const navigate = useNavigate(); // Hook para navegar entre rutas
+  const navigate = useNavigate();
+
+  // 📌 Obtengo el rol del usuario logueado
+  const rol = sessionStorage.getItem("rol");
+
+  // ❌ Si el rol no tiene permisos, no muestro el módulo
+  if (rol !== "ADMIN" && rol !== "RRHH") {
+    return (
+      <div style={styles.container}>
+        <h2>Acceso denegado</h2>
+        <p>No tienes permisos para gestionar empleados.</p>
+
+        <button style={styles.homeButton} onClick={() => navigate("/dashboard")}>
+          🏠 Volver al inicio
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div style={styles.container}>
 
-      {/* Botón para volver al Dashboard (Home) */}
+      {/* Botón para volver al Dashboard */}
       <button style={styles.homeButton} onClick={() => navigate("/dashboard")}>
         🏠 Inicio
       </button>
@@ -15,7 +32,8 @@ function EmployeeManagement() {
       <h1>Gestión de Empleados</h1>
 
       <div style={styles.buttonsContainer}>
-        {/* Botón que me lleva al formulario para crear un empleado */}
+
+        {/* Crear empleado → ADMIN / RRHH */}
         <button
           style={styles.button}
           onClick={() => navigate("/employees/create")}
@@ -23,7 +41,7 @@ function EmployeeManagement() {
           Crear Empleado
         </button>
 
-        {/* Botón para ir a la pantalla de búsqueda de empleados */}
+        {/* Buscar empleado → ADMIN / RRHH */}
         <button
           style={styles.button}
           onClick={() => navigate("/employees/search")}
@@ -31,7 +49,7 @@ function EmployeeManagement() {
           Buscar Empleado
         </button>
 
-        {/* Botón para ver la lista completa de empleados registrados */}
+        {/* Listar empleados → ADMIN / RRHH */}
         <button
           style={styles.button}
           onClick={() => navigate("/employees/list")}
@@ -54,7 +72,7 @@ const styles = {
   },
 
   homeButton: {
-    position: "absolute", // Pongo este botón en la esquina superior izquierda
+    position: "absolute",
     top: 0,
     left: 0,
     margin: "10px",
@@ -69,7 +87,7 @@ const styles = {
   },
 
   buttonsContainer: {
-    display: "flex", // Contenedor con botones uno debajo del otro
+    display: "flex",
     flexDirection: "column",
     gap: 15,
     marginTop: 30,
@@ -79,7 +97,7 @@ const styles = {
   },
 
   button: {
-    padding: "12px 20px", // Estilos generales de los botones de gestión
+    padding: "12px 20px",
     fontSize: 18,
     backgroundColor: "#00bcd4",
     color: "white",

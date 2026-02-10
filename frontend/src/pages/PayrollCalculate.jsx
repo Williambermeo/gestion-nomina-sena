@@ -1,52 +1,48 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Librerías para exportar la nómina
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
 
-// URLs del backend
 const API_EMPLEADOS = "http://localhost:8080/api/empleados";
 const API_NOMINA = "http://localhost:8080/api/nomina";
 
-/*
- * Este componente me permite calcular la nómina de un empleado,
- * mostrar el desprendible y generar archivos en PDF o Excel.
- */
+// ✅ conversión correcta del tipo
+const tipoIdMap = {
+  "Cédula": "Cédula",
+  "Cédula de extranjería": "Cédula de extranjería",
+  "PPT": "PPT",
+  "Pasaporte": "Pasaporte",
+  "Salvoconducto": "Salvoconducto",
+};
+
 function PayrollCalculate() {
-  // Utilizo useNavigate para redirigir entre vistas
   const navigate = useNavigate();
 
-  // Estados para la búsqueda del empleado
   const [tipoId, setTipoId] = useState("");
   const [idEmpleado, setIdEmpleado] = useState("");
-
-  // Estado para almacenar la nómina calculada
   const [nomina, setNomina] = useState(null);
-
-  // Estado para controlar el modal de guardado
   const [showSaveModal, setShowSaveModal] = useState(false);
 
-  // Referencia a la tabla para exportar PDF y Excel
   const tableRef = useRef();
 
-  /*
-   * Este método se encarga de generar la nómina
-   * consultando primero el empleado y luego
-   * llamando al backend para realizar el cálculo real.
-   */
   const handleGenerate = async () => {
     if (!tipoId || !idEmpleado) {
       alert("Debes llenar todos los campos.");
       return;
     }
 
+    const tipoTexto = tipoIdMap[tipoId] || tipoId;
+    const rol = sessionStorage.getItem("rol");
+
     try {
-      // Busco el empleado por tipo y número de identificación
       const responseEmpleado = await fetch(
         `${API_EMPLEADOS}/buscar?tipo=${encodeURIComponent(
-          tipoId
-        )}&identificacion=${encodeURIComponent(idEmpleado)}`
+          tipoTexto
+        )}&identificacion=${encodeURIComponent(idEmpleado)}`,
+        {
+          headers: { Rol: rol },
+        }
       );
 
       if (!responseEmpleado.ok) {
@@ -56,56 +52,41 @@ function PayrollCalculate() {
 
       const empleado = await responseEmpleado.json();
 
-      // Solicito al backend el cálculo de la nómina del empleado
       const responseNomina = await fetch(
         `${API_NOMINA}/calcular/${empleado.id}`,
-        { method: "POST" }
+        {
+          method: "POST",
+          headers: { Rol: rol },
+        }
       );
 
       if (!responseNomina.ok) {
-        const errorMsg = await responseNomina.text();
-        alert(errorMsg || "Error al calcular la nómina");
+        alert(await responseNomina.text());
         return;
       }
 
-      const nominaCalculada = await responseNomina.json();
-      setNomina(nominaCalculada);
-
+      setNomina(await responseNomina.json());
     } catch (error) {
       console.error(error);
       alert("Error al conectar con el servidor");
     }
   };
 
-  /*
-   * Este método limpia el formulario
-   * y reinicia el estado del componente.
-   */
   const handleClear = () => {
     setTipoId("");
     setIdEmpleado("");
     setNomina(null);
   };
 
-  /*
-   * Este método genera un archivo PDF
-   * a partir del desprendible de nómina.
-   */
   const guardarPDF = () => {
     const doc = new jsPDF("p", "pt", "letter");
     doc.html(tableRef.current, {
-      callback: function (pdf) {
-        pdf.save("nomina.pdf");
-      },
+      callback: (pdf) => pdf.save("nomina.pdf"),
       margin: [20, 20, 20, 20],
     });
     setShowSaveModal(false);
   };
 
-  /*
-   * Este método genera un archivo Excel
-   * con la información de la nómina.
-   */
   const guardarXLS = () => {
     const worksheet = XLSX.utils.table_to_sheet(tableRef.current);
     const workbook = XLSX.utils.book_new();
@@ -114,17 +95,12 @@ function PayrollCalculate() {
     setShowSaveModal(false);
   };
 
-  /*
-   * Este método envía el desprendible
-   * directamente a la impresora.
-   */
   const imprimir = () => window.print();
 
   return (
     <div style={styles.container}>
       <h1>Calcular Nómina</h1>
 
-      {/* Formulario de búsqueda */}
       {!nomina && (
         <>
           <div style={styles.formGroup}>
@@ -170,7 +146,6 @@ function PayrollCalculate() {
         </>
       )}
 
-      {/* Resultado del cálculo */}
       {nomina && (
         <div style={styles.result}>
           <h2>Desprendible de Nómina</h2>
@@ -280,7 +255,6 @@ function PayrollCalculate() {
         </div>
       )}
 
-      {/* Modal para guardar archivos */}
       {showSaveModal && (
         <div style={modalStyles.overlay}>
           <div style={modalStyles.modal}>
@@ -304,9 +278,7 @@ function PayrollCalculate() {
   );
 }
 
-/*
- * Defino los estilos generales del componente.
- */
+/* estilos SIN CAMBIOS */
 const styles = {
   container: {
     maxWidth: 700,

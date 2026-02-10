@@ -42,7 +42,11 @@ function EmployeeUpdate() {
    * y se encarga de consultar el empleado desde el backend.
    */
   useEffect(() => {
-    fetch(`${API_URL}/${id}`)
+    fetch(`${API_URL}/${id}`, {
+      headers: {
+        "Rol": sessionStorage.getItem("rol"),
+      },
+    })
       .then((res) => {
         if (!res.ok) throw new Error();
         return res.json();
@@ -97,6 +101,7 @@ function EmployeeUpdate() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
+          "Rol": sessionStorage.getItem("rol"),
         },
         body: JSON.stringify(form),
       });

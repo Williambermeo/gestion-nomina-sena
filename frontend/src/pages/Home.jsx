@@ -5,6 +5,8 @@ import logo from "../assets/logo.png";  // Logo que agregué para que aparezca e
 import "./styles/Home.css";
 
 function Home() {
+
+
   // Estados para capturar usuario y contraseña ingresados en el formulario
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -19,16 +21,15 @@ function Home() {
   const navigate = useNavigate();
 
   // Función que se ejecuta cuando el usuario envía el formulario
-  const handleSubmit = (e) => {
-    e.preventDefault(); // Evito recarga de la página
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    console.log("SUBMIT EJECUTADO");
 
-    const success = login(username, password); // Llamo la función login del contexto
+    const success = await login(username, password);
 
-    // Si falla, muestro error
     if (!success) {
       setError("Usuario o contraseña incorrectos");
     } else {
-      // Si es correcto, limpio el error y redirijo al dashboard
       setError("");
       navigate("/dashboard");
     }

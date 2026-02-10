@@ -9,6 +9,8 @@ import com.estebanleyton.gestionnomina.model.Venta;
 // Importo el servicio que contiene la lógica de negocio para las ventas
 import com.estebanleyton.gestionnomina.service.VentaService;
 
+import com.estebanleyton.gestionnomina.util.RolValidator;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,7 +38,11 @@ public class VentaController {
             consumes = "application/json",
             produces = "application/json"
     )
-    public void registrarVentas(@RequestBody RegistroVentasDTO dto) {
+    public void registrarVentas(
+            @RequestHeader("Rol") String rol,
+            @RequestBody RegistroVentasDTO dto) {
+
+        RolValidator.validarRol(rol, "ADMIN", "SUPERVISOR");
 
         /*
          * Utilizo estos mensajes de consola de forma temporal
@@ -72,7 +78,12 @@ public class VentaController {
      * de un empleado específico.
      */
     @GetMapping("/empleado/{empleadoId}")
-    public List<Venta> listarVentasEmpleado(@PathVariable Long empleadoId) {
+    public List<Venta> listarVentasEmpleado(
+            @RequestHeader("Rol") String rol,
+            @PathVariable Long empleadoId) {
+
+        RolValidator.validarRol(rol, "ADMIN", "SUPERVISOR");
+
         return ventaService.listarVentasPorEmpleado(empleadoId);
     }
 
@@ -83,10 +94,14 @@ public class VentaController {
      */
     @GetMapping("/empleado/{empleadoId}/rango")
     public List<Venta> listarVentasPorRango(
+            @RequestHeader("Rol") String rol,
             @PathVariable Long empleadoId,
             @RequestParam LocalDate desde,
             @RequestParam LocalDate hasta
     ) {
+
+        RolValidator.validarRol(rol, "ADMIN", "SUPERVISOR");
+
         return ventaService.listarVentasPorEmpleadoYRango(
                 empleadoId,
                 desde,

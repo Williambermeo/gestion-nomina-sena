@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 // Defino las URLs base del backend
@@ -25,6 +25,15 @@ const tipoIdMap = {
 function ExtraHoursManagement() {
   // Utilizo useNavigate para la navegación entre vistas
   const navigate = useNavigate();
+  const rol = sessionStorage.getItem("rol");
+
+  // 🔐 VALIDACIÓN DE ROL
+  useEffect(() => {
+    if (rol !== "ADMIN" && rol !== "RRHH" && rol !== "SUPERVISOR") {
+      alert("No tienes permisos para gestionar horas extras");
+      navigate("/dashboard");
+    }
+  }, [rol, navigate]);
 
   // Estados para la búsqueda del empleado
   const [tipoId, setTipoId] = useState("");
@@ -59,7 +68,12 @@ function ExtraHoursManagement() {
       const res = await fetch(
         `${API_EMPLEADOS}/buscar?tipo=${encodeURIComponent(
           tipoTexto
-        )}&identificacion=${encodeURIComponent(idEmpleado)}`
+        )}&identificacion=${encodeURIComponent(idEmpleado)}`,
+        {
+          headers: {
+            Rol: rol,
+          },
+        }
       );
 
       if (!res.ok) {
@@ -128,12 +142,15 @@ function ExtraHoursManagement() {
     try {
       const res = await fetch(`${API_HORAS}/registrar`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Rol: rol,
+        },
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        alert("Error al registrar horas extras");
+        alert("Error al registrar horas extras, Verifique permisos");
         return;
       }
 
@@ -155,10 +172,14 @@ function ExtraHoursManagement() {
     }
 
     try {
-      const res = await fetch(`${API_HORAS}/empleado/${empleado.id}`);
+      const res = await fetch(`${API_HORAS}/empleado/${empleado.id}`, {
+        headers: {
+          Rol: rol,
+        },
+      });
 
       if (!res.ok) {
-        alert("Error al consultar horas extras");
+        alert("Error al consultar horas extras, Verifique Permisos");
         return;
       }
 
@@ -198,7 +219,6 @@ function ExtraHoursManagement() {
     setAutorizadoPor("");
     setHorasExtrasRegistradas([]);
   };
-
   /*
    * Calculo el total de horas extras registradas
    * para mostrarlo en el reporte.

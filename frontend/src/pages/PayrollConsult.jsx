@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
@@ -8,6 +8,7 @@ const API_NOMINA = "http://localhost:8080/api/nomina";
 
 function ConsultaNomina() {
   const navigate = useNavigate();
+  const rol = sessionStorage.getItem("rol");
 
   const [tipoId, setTipoId] = useState("");
   const [idEmpleado, setIdEmpleado] = useState("");
@@ -17,6 +18,14 @@ function ConsultaNomina() {
   const [showSaveModal, setShowSaveModal] = useState(false);
 
   const tableRef = useRef();
+
+  // 🔐 VALIDACIÓN DE ROL
+  useEffect(() => {
+    if (rol !== "ADMIN" && rol !== "RRHH") {
+      alert("No tienes permisos para consultar nómina");
+      navigate("/dashboard");
+    }
+  }, [rol, navigate]);
 
   // 🔎 CONSULTAR NÓMINA DESDE BACKEND
   const handleSearch = async () => {
@@ -30,7 +39,12 @@ function ConsultaNomina() {
       const resEmpleado = await fetch(
         `${API_EMPLEADOS}/buscar?tipo=${encodeURIComponent(
           tipoId
-        )}&identificacion=${encodeURIComponent(idEmpleado)}`
+        )}&identificacion=${encodeURIComponent(idEmpleado)}`,
+        {
+          headers: {
+            Rol: rol,
+          },
+        }
       );
 
       if (!resEmpleado.ok) {
@@ -42,7 +56,12 @@ function ConsultaNomina() {
 
       // 2️⃣ Consultar nómina por periodo
       const resNomina = await fetch(
-        `${API_NOMINA}/consultar?empleadoId=${empleado.id}&mes=${mes}&anio=${anio}`
+        `${API_NOMINA}/consultar?empleadoId=${empleado.id}&mes=${mes}&anio=${anio}`,
+        {
+          headers: {
+            Rol: rol,
+          },
+        }
       );
 
       if (resNomina.status === 404) {

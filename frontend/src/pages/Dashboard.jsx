@@ -28,7 +28,7 @@ function Dashboard() {
       <img src={logo} alt="Logo Gestión de Nómina" style={styles.logo} />
 
       {/* Mensaje de bienvenida usando el nombre del usuario que inició sesión */}
-      <h1>Bienvenido a la Dashboard, {user?.username}</h1>
+      <h1>Bienvenido a Dashboard, {user?.username}</h1>
 
       {/* Contenedor donde ubico los botones principales para navegar entre módulos */}
       <div style={styles.buttonsContainer}>

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import com.estebanleyton.gestionnomina.util.RolValidator;
 
 /**
  * Controlador REST para operaciones relacionadas con Empleados.
@@ -28,7 +29,11 @@ public class EmpleadoController {
      * @return Lista de empleados.
      */
     @GetMapping
-    public List<Empleado> listarEmpleados() {
+    public List<Empleado> listarEmpleados(
+            @RequestHeader("Rol") String rol) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
+
         return empleadoService.listarEmpleados();
     }
 
@@ -39,7 +44,12 @@ public class EmpleadoController {
      * @return Empleado encontrado o 404 si no existe.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Empleado> obtenerEmpleadoPorId(@PathVariable Long id) {
+    public ResponseEntity<Empleado> obtenerEmpleadoPorId(
+            @RequestHeader("Rol") String rol,
+            @PathVariable Long id) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
+
         Optional<Empleado> empleado = empleadoService.buscarEmpleadoPorId(id);
         return empleado.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -52,7 +62,12 @@ public class EmpleadoController {
      * @return Empleado creado con código 201.
      */
     @PostMapping
-    public ResponseEntity<Empleado> crearEmpleado(@Valid @RequestBody Empleado empleado) {
+    public ResponseEntity<Empleado> crearEmpleado(
+            @RequestHeader("Rol") String rol,
+            @Valid @RequestBody Empleado empleado) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
+
         Empleado nuevoEmpleado = empleadoService.guardarEmpleado(empleado);
         return new ResponseEntity<>(nuevoEmpleado, HttpStatus.CREATED);
     }
@@ -66,8 +81,11 @@ public class EmpleadoController {
      */
     @PutMapping("/{id}")
     public ResponseEntity<Empleado> actualizarEmpleado(
+            @RequestHeader("Rol") String rol,
             @PathVariable Long id,
             @Valid @RequestBody Empleado empleado) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
 
         Optional<Empleado> empleadoExistente = empleadoService.buscarEmpleadoPorId(id);
         if (empleadoExistente.isEmpty()) {
@@ -86,15 +104,20 @@ public class EmpleadoController {
      * @return Respuesta vacía con código 204 o 404 si no existe.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarEmpleado(@PathVariable Long id) {
-        Optional<Empleado> empleado = empleadoService.buscarEmpleadoPorId(id);
-        if (empleado.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> eliminarEmpleado(
+            @RequestHeader("Rol") String rol,
+            @PathVariable Long id) {
 
-        empleadoService.eliminarEmpleado(id);
-        return ResponseEntity.noContent().build();
+        RolValidator.validarRol(rol, "ADMIN");
+
+        try {
+            empleadoService.eliminarEmpleado(id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
+
     /**
      * Buscar empleado por tipo de identificación y número.
      *
@@ -106,8 +129,11 @@ public class EmpleadoController {
      */
     @GetMapping("/buscar")
     public ResponseEntity<Empleado> buscarPorIdentificacion(
+            @RequestHeader("Rol") String rol,
             @RequestParam String tipo,
             @RequestParam String identificacion) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH", "SUPERVISOR");
 
         Optional<Empleado> empleado = empleadoService
                 .buscarPorTipoEIdentificacion(tipo, identificacion);
@@ -116,5 +142,4 @@ public class EmpleadoController {
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
-
 }

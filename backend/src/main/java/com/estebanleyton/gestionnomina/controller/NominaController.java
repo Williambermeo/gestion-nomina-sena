@@ -4,6 +4,7 @@ import com.estebanleyton.gestionnomina.model.Nomina;
 import com.estebanleyton.gestionnomina.model.Empleado;
 import com.estebanleyton.gestionnomina.service.NominaService;
 import com.estebanleyton.gestionnomina.service.EmpleadoService;
+import com.estebanleyton.gestionnomina.util.RolValidator;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +31,11 @@ public class NominaController {
      * Calcular la nómina para un empleado dado.
      */
     @PostMapping("/calcular/{empleadoId}")
-    public ResponseEntity<?> calcularNomina(@PathVariable Long empleadoId) {
+    public ResponseEntity<?> calcularNomina(
+            @RequestHeader("Rol") String rol,
+            @PathVariable Long empleadoId) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
 
         Optional<Empleado> empleadoOpt =
                 empleadoService.buscarEmpleadoPorId(empleadoId);
@@ -57,7 +62,11 @@ public class NominaController {
      * Listar todas las nóminas calculadas.
      */
     @GetMapping
-    public List<Nomina> listarNominas() {
+    public List<Nomina> listarNominas(
+            @RequestHeader("Rol") String rol) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
+
         return nominaService.listarNominas();
     }
 
@@ -66,14 +75,17 @@ public class NominaController {
      */
     @GetMapping("/consultar")
     public ResponseEntity<Nomina> consultarNomina(
+            @RequestHeader("Rol") String rol,
             @RequestParam Long empleadoId,
             @RequestParam int mes,
             @RequestParam int anio
     ) {
+
+        RolValidator.validarRol(rol, "ADMIN", "RRHH");
+
         return nominaService
                 .buscarNominaPorPeriodo(empleadoId, mes, anio)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
 }
